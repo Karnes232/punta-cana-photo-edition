@@ -260,7 +260,6 @@ module.exports = {
         // You can add multiple tracking ids and a pageview event will be fired for all of them.
         trackingIds: [
           // Google Analytics / GA
-          "G-1JE4933FBR", // Preserve the existing destination during migration.
           "G-QTDC0PBVYX", // Verified sertuinevents.com GA4 property.
           "AW-473253666", // Google Ads / Adwords / AW
           // Marketing Platform advertising products (Display & Video 360, Search Ads 360, and Campaign Manager)
