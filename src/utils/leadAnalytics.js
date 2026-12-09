@@ -27,8 +27,9 @@ export const installInquiryAnalytics = () => {
   installed = true;
   document.addEventListener("submit", (e) => {
     const form = e.target;
-    if (!(form instanceof HTMLFormElement) || !forms.has(form.name) || !form.checkValidity() || form.elements.namedItem("bot-field")?.value) return;
-    try { sessionStorage.setItem(pendingKey, JSON.stringify({ form: form.name, at: Date.now() })); } catch { /* Optional measurement. */ }
+    const formName = form instanceof HTMLFormElement ? form.getAttribute("name") : null;
+    if (!forms.has(formName) || !form.checkValidity() || form.elements.namedItem("bot-field")?.value) return;
+    try { sessionStorage.setItem(pendingKey, JSON.stringify({ form: formName, at: Date.now() })); } catch { /* Optional measurement. */ }
   }, true);
   document.addEventListener("click", (e) => {
     const link = e.target instanceof Element ? e.target.closest("a[href]") : null;

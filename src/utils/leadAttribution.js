@@ -1,5 +1,5 @@
 // Campaign metadata belongs to the submitted inquiry, never to GA form answers.
-export const attributionKeys = ['lead_page', 'landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'first_visit_at'];
+export const attributionKeys = ['lead_page', 'landing_page', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'first_visit_at', 'attribution_status'];
 const campaignKeys = attributionKeys.slice(3, 12);
 const storageKey = 'sertuin-inquiry-source-v1';
 const forms = new Set(['contact', 'package-detail', 'wedding-planner', 'corporate-event-planner', 'gender-reveal', 'home-page', 'elopement-request']);
@@ -16,12 +16,13 @@ export const deriveAttribution = (previous, href, referrer, now) => {
     for (const key of campaignKeys) fields[key] = (url.searchParams.get(key) || '').slice(0, 500);
   }
   fields.lead_page = pageOnly(href);
+  fields.attribution_status = campaignKeys.some(key => fields[key]) ? 'campaign_captured' : 'no_campaign_parameters';
   return { fields, updatedAt: now };
 };
 
 export const captureLeadAttribution = () => {
   if (typeof window === 'undefined' || /\/admin(?:\/|$)/.test(window.location.pathname)) return {};
-  if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return {};
+  if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return { lead_page: pageOnly(window.location.href), attribution_status: 'do_not_track' };
   let previous = memory;
   try { previous = JSON.parse(window.sessionStorage.getItem(storageKey)) || previous; } catch { /* Optional storage. */ }
   memory = deriveAttribution(previous, window.location.href, document.referrer, Date.now());
@@ -35,7 +36,8 @@ export const installLeadAttribution = () => {
   installed = true;
   document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !forms.has(form.name)) return;
+    // A customer input named "name" can shadow HTMLFormElement.name.
+    if (!(form instanceof HTMLFormElement) || !forms.has(form.getAttribute('name'))) return;
     const fields = captureLeadAttribution();
     for (const key of attributionKeys) {
       const input = form.elements.namedItem(key);
