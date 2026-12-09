@@ -11,6 +11,18 @@ const event = (name, parameters) => {
   const send = window.gtag || function () { window.dataLayer.push(arguments); };
   send("event", name, { send_to: GA4_DESTINATION, ...parameters });
 };
+let lastPageView;
+export const recordPageView = () => {
+  if (!allowed()) return;
+  // Keep campaign attribution, without collecting arbitrary query/form values.
+  const page = new URL(window.location.href);
+  const campaignKeys = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid"]);
+  for (const key of Array.from(page.searchParams.keys())) if (!campaignKeys.has(key)) page.searchParams.delete(key);
+  page.hash = "";
+  if (page.href === lastPageView) return;
+  lastPageView = page.href;
+  event("page_view", { page_location: page.href, page_path: page.pathname });
+};
 export const recordConfirmedInquiry = (formName) => {
   if (!inquiryForms.has(formName)) return;
   event("generate_lead", { form_name: formName, method: "website_form" });

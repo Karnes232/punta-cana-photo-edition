@@ -8,11 +8,11 @@ import "./src/styles/global.css";
 import "./src/components/Layout/Navbar/header.css";
 import "./src/components/Layout/Footer/Footer.css";
 import "./src/components/ContactForm/contact.css";
-import { installInquiryAnalytics, consumeInquiryReceipt } from "./src/utils/leadAnalytics";
+import { installInquiryAnalytics, consumeInquiryReceipt, recordPageView } from "./src/utils/leadAnalytics";
 import { installLeadAttribution, captureLeadAttribution } from "./src/utils/leadAttribution";
 
-export const onInitialClientRender = () => { installInquiryAnalytics(); installLeadAttribution(); };
-export const onRouteUpdate = () => { captureLeadAttribution(); consumeInquiryReceipt(); };
+export const onInitialClientRender = () => { installInquiryAnalytics(); installLeadAttribution(); recordPageView(); };
+export const onRouteUpdate = () => { captureLeadAttribution(); recordPageView(); consumeInquiryReceipt(); };
 
 export const shouldUpdateScroll = ({
   routerProps: { location },

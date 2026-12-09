@@ -13,9 +13,9 @@ function harness({ pathname = '/puntacana-wedding-planner/', dnt = '0' } = {}) {
     getAttribute(name) { return name === 'name' ? this.formName : null; }
     checkValidity() { return this.valid; }
   }
-  const window = { location: { pathname }, gtag: (...args) => calls.push(args) };
+  const window = { location: { pathname, href: 'https://sertuinevents.com' + pathname }, gtag: (...args) => calls.push(args) };
   const context = { window, navigator: { doNotTrack: dnt }, document: { addEventListener: (type, fn) => { listeners[type] = fn; } }, sessionStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, Element, HTMLFormElement, URL, Date };
-  const api = vm.runInNewContext(source + '\n({ installInquiryAnalytics, consumeInquiryReceipt, recordConfirmedInquiry });', context);
+  const api = vm.runInNewContext(source + '\n({ installInquiryAnalytics, consumeInquiryReceipt, recordConfirmedInquiry, recordPageView });', context);
   return { ...api, calls, listeners, storage, window, Element, HTMLFormElement };
 }
 
@@ -70,7 +70,23 @@ test('form starts and contact clicks send categories, never contact details', ()
 
 test('tracking preferences and admin exclusion remain respected', () => {
   for (const options of [{ dnt: '1' }, { pathname: '/admin/contracts/' }]) {
-    const h = harness(options); h.installInquiryAnalytics(); h.recordConfirmedInquiry('wedding-planner');
+    const h = harness(options); h.installInquiryAnalytics(); h.recordConfirmedInquiry('wedding-planner'); h.recordPageView();
     assert.equal(h.calls.length, 0); assert.equal(Object.keys(h.listeners).length, 0);
   }
+});
+
+test('initial load and client navigation count once per visit and retain only campaign query data', () => {
+  const h = harness();
+  h.window.location.href += '?utm_source=google&utm_medium=cpc&email=synthetic@example.test#contact';
+  h.recordPageView(); h.recordPageView();
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0][1], 'page_view');
+  assert.equal(h.calls[0][2].page_location, 'https://sertuinevents.com/puntacana-wedding-planner/?utm_source=google&utm_medium=cpc');
+  h.window.location.href = 'https://sertuinevents.com/about/'; h.recordPageView();
+  h.window.location.href = 'https://sertuinevents.com/puntacana-wedding-planner/'; h.recordPageView();
+  assert.equal(h.calls.length, 3, 'returning to a page is a new visit');
+  assert.doesNotMatch(JSON.stringify(h.calls), /synthetic@example|email=/);
+  delete h.window.gtag;
+  h.window.location.href = 'https://sertuinevents.com/contact/'; h.recordPageView();
+  assert.equal(h.window.dataLayer.length, 1, 'queue the event even before gtag loads');
 });

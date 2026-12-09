@@ -277,7 +277,7 @@ module.exports = {
           // Setting this parameter is also optional
           respectDNT: true,
           // Avoids sending pageview hits from custom paths
-          exclude: [],
+          exclude: ["/**"], // Page views are queued by leadAnalytics.
         },
       },
     },
