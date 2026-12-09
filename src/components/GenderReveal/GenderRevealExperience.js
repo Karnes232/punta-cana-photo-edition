@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import React, { useState } from "react";
 import { GatsbyImage, getImage } from "gatsby-plugin-image";
 import { passVisitorName } from "../../utils/thankYouName";
@@ -86,6 +87,7 @@ const InquiryForm = ({ submitLabel, language }) => {
       className="bg-white p-6 shadow-2xl shadow-slate-950/15 md:p-10"
     >
       <input type="hidden" name="form-name" value="gender-reveal" />
+      <LeadAttributionFields />
       <input
         type="hidden"
         name="source"

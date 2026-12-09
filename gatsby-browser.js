@@ -9,9 +9,10 @@ import "./src/components/Layout/Navbar/header.css";
 import "./src/components/Layout/Footer/Footer.css";
 import "./src/components/ContactForm/contact.css";
 import { installInquiryAnalytics, consumeInquiryReceipt } from "./src/utils/leadAnalytics";
+import { installLeadAttribution, captureLeadAttribution } from "./src/utils/leadAttribution";
 
-export const onInitialClientRender = () => installInquiryAnalytics();
-export const onRouteUpdate = () => consumeInquiryReceipt();
+export const onInitialClientRender = () => { installInquiryAnalytics(); installLeadAttribution(); };
+export const onRouteUpdate = () => { captureLeadAttribution(); consumeInquiryReceipt(); };
 
 export const shouldUpdateScroll = ({
   routerProps: { location },

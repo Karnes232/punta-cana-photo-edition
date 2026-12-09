@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { Trans } from "gatsby-plugin-react-i18next";
@@ -214,6 +215,7 @@ const PackageForm = ({
               id="packageForm"
             >
               <input type="hidden" name="form-name" value="package-detail" />
+              <LeadAttributionFields />
               <input type="hidden" name="source" value="Package detail page" />
               <input
                 type="hidden"

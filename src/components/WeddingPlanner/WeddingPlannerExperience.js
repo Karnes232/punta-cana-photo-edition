@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import { IndianImage, WeddingGallery, WeddingFilms } from "./WeddingMedia";
 import React, { useMemo, useRef, useState } from "react";
 import { GatsbyImage, getImage } from "gatsby-plugin-image";
@@ -178,6 +179,7 @@ const InquiryForm = ({
       className="bg-white p-6 shadow-2xl shadow-slate-950/15 md:p-10"
     >
       <input type="hidden" name="form-name" value="wedding-planner" />
+      <LeadAttributionFields />
       <input
         type="hidden"
         name="source"

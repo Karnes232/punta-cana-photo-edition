@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import { ArrowRight, MailCheck } from "lucide-react";
 import React, { useState } from "react";
 import PhoneInput, {
@@ -129,6 +130,7 @@ const HomeContactForm = ({ content, language }) => {
       className="border border-white/15 bg-white p-6 text-black shadow-2xl md:p-9"
     >
       <input type="hidden" name="form-name" value="home-page" />
+      <LeadAttributionFields />
       <input type="hidden" name="source" value="Sertuin Events home page" />
       <input type="hidden" name="subject" value="New event planning inquiry" />
       <input type="hidden" name="phone-country" value={phoneCountry} />

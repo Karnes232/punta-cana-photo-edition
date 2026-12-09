@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import React, { useState } from "react";
 import { GatsbyImage, getImage } from "gatsby-plugin-image";
 import ReactPlayer from "react-player/lazy";
@@ -123,6 +124,7 @@ const ProposalForm = ({ submitLabel, language }) => {
       className="rounded-sm bg-white p-6 shadow-2xl shadow-slate-950/15 md:p-10"
     >
       <input type="hidden" name="form-name" value="corporate-event-planner" />
+      <LeadAttributionFields />
       <input type="hidden" name="source" value="Corporate Event Planner page" />
       <input
         type="hidden"

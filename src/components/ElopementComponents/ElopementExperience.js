@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import { recordConfirmedInquiry } from "../../utils/leadAnalytics";
 import React, { useMemo, useState } from "react";
 import PhoneInput, {
@@ -454,6 +455,7 @@ const ElopementForm = ({
       className="rounded-3xl border border-stone-200 bg-white p-6 shadow-[0_20px_60px_rgba(74,56,18,0.09)] md:p-8"
     >
       <input type="hidden" name="form-name" value="elopement-request" />
+      <LeadAttributionFields />
       <input type="hidden" name="language" value={language} />
       <input type="hidden" name="experience" value={experience.title} />
       <input type="hidden" name="decoration" value={decoration.name} />

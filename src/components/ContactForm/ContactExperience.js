@@ -1,3 +1,4 @@
+import LeadAttributionFields from "../FormComponents/LeadAttributionFields";
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import { contactContent } from '../../content/contactContent';
@@ -70,6 +71,7 @@ export default function ContactExperience({ page, generalInfo, language }) {
               data-netlify-honeypot="bot-field" aria-labelledby="contact-form-heading"
               className="font-montserrat">
               <input type="hidden" name="form-name" value="contact" />
+              <LeadAttributionFields />
               <input type="hidden" name="source" value="Contact page" />
               <input type="hidden" name="language" value={locale} />
               <p hidden><label>Leave this empty<input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
