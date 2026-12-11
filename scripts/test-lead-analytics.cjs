@@ -15,7 +15,7 @@ function harness({ pathname = '/puntacana-wedding-planner/', dnt = '0' } = {}) {
   }
   const window = { location: { pathname, href: 'https://sertuinevents.com' + pathname }, gtag: (...args) => calls.push(args) };
   const context = { window, navigator: { doNotTrack: dnt }, document: { addEventListener: (type, fn) => { listeners[type] = fn; } }, sessionStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, Element, HTMLFormElement, URL, Date };
-  const api = vm.runInNewContext(source + '\n({ installInquiryAnalytics, consumeInquiryReceipt, recordConfirmedInquiry, recordPageView });', context);
+  const api = vm.runInNewContext(source + '\n({ installInquiryAnalytics, consumeInquiryReceipt, recordConfirmedInquiry, recordPageView, inquiryService });', context);
   return { ...api, calls, listeners, storage, window, Element, HTMLFormElement };
 }
 
@@ -50,8 +50,53 @@ test('other services remain measurable without inflating wedding conversions', (
   const h = harness();
   for (const form of ['contact', 'package-detail', 'corporate-event-planner', 'gender-reveal', 'home-page', 'elopement-request']) h.recordConfirmedInquiry(form);
   h.recordConfirmedInquiry('testimonial');
-  assert.equal(h.calls.length, 6);
-  assert.ok(h.calls.every(c => c[1] === 'generate_lead' && c[2].send_to === 'G-QTDC0PBVYX'));
+  assert.equal(h.calls.filter(c => c[1] === 'generate_lead').length, 6);
+  assert.equal(h.calls.filter(c => c[1] === 'proposal_form_submit').length, 1);
+  assert.ok(h.calls.every(c => ['generate_lead', 'proposal_form_submit'].includes(c[1]) && c[2].send_to === 'G-QTDC0PBVYX'));
+});
+
+test('proposal package inquiry counts only on success, once, in both ad languages', () => {
+  for (const prefix of ['', '/es']) {
+    const h = harness({ pathname: `${prefix}/packages/infinity-love/` });
+    h.installInquiryAnalytics();
+    h.listeners.submit({ target: new h.HTMLFormElement('package-detail') });
+    assert.equal(h.calls.length, 0);
+    h.window.location.pathname = `${prefix}/contact/thankyou/`;
+    h.consumeInquiryReceipt(); h.consumeInquiryReceipt();
+    assert.deepEqual(h.calls.map(c => c[1]), ['generate_lead', 'proposal_form_submit']);
+    assert.ok(h.calls.every(c => c[2].send_to === 'G-QTDC0PBVYX'));
+  }
+});
+
+test('generic inquiries count as proposals only with explicit proposal service context', () => {
+  const h = harness({ pathname: '/es/contact/' }); h.installInquiryAnalytics();
+  h.window.location.href += '?service=proposal';
+  h.listeners.submit({ target: new h.HTMLFormElement('contact') });
+  h.window.location.pathname = '/es/contact/thankyou/';
+  h.consumeInquiryReceipt();
+  assert.deepEqual(h.calls.map(c => c[1]), ['generate_lead', 'proposal_form_submit']);
+  for (const choice of ['Marriage proposal', 'Propuesta de matrimonio', 'Pedido de casamento', 'Demande en mariage']) {
+    const form = new h.HTMLFormElement('home-page');
+    form.elements.namedItem = name => ({ value: name === 'event-type' ? choice : '' });
+    assert.equal(h.inquiryService(form), 'proposal');
+  }
+  const unrelated = new h.HTMLFormElement('home-page');
+  unrelated.elements.namedItem = () => ({ value: 'Destination wedding' });
+  assert.equal(h.inquiryService(unrelated), undefined);
+  h.calls.length = 0;
+  h.recordConfirmedInquiry('contact');
+  h.recordConfirmedInquiry('corporate-event-planner', 'proposal');
+  assert.deepEqual(h.calls.map(c => c[1]), ['generate_lead', 'generate_lead']);
+});
+
+test('proposal WhatsApp clicks stay secondary, limited to service pages and without PII', () => {
+  for (const pathname of ['/proposal/', '/es/proposal/', '/packages/infinity-love/', '/es/packages/infinity-love/']) {
+    const h = harness({ pathname }); h.installInquiryAnalytics();
+    const target = new h.Element(); target.link = { href: 'https://wa.me/12025550147?text=Private' };
+    h.listeners.click({ target });
+    assert.deepEqual(h.calls.map(c => c[1]), ['contact_click', 'proposal_whatsapp_click']);
+    assert.doesNotMatch(JSON.stringify(h.calls), /12025550147|Private|generate_lead|conversion/);
+  }
 });
 
 test('form starts and contact clicks send categories, never contact details', () => {

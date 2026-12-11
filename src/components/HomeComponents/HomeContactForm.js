@@ -9,7 +9,7 @@ import esPhoneLabels from "react-phone-number-input/locale/es.json";
 import frPhoneLabels from "react-phone-number-input/locale/fr.json";
 import ptPhoneLabels from "react-phone-number-input/locale/pt.json";
 import "react-phone-number-input/style.css";
-import { recordConfirmedInquiry } from "../../utils/leadAnalytics";
+import { inquiryService, recordConfirmedInquiry } from "../../utils/leadAnalytics";
 import { localizedPath } from "../../utils/siteLocales";
 
 // Country names in the phone picker; English is the library default.
@@ -79,12 +79,13 @@ const HomeContactForm = ({ content, language }) => {
 
     setStatus("sending");
     const form = event.currentTarget;
+    const service = inquiryService(form);
 
     try {
       await submitInquiry(form, phone, phoneCountry);
       form.reset();
       setPhone("");
-      recordConfirmedInquiry("home-page");
+      recordConfirmedInquiry("home-page", service);
       setStatus("success");
     } catch (error) {
       setStatus("error");

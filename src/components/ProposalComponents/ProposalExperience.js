@@ -138,7 +138,7 @@ export const ProposalMomentsHeading = ({ page }) => {
 };
 
 export const ProposalBookingProcess = ({ page, language }) => {
-  const contactPath = localizedPath("/contact/", language);
+  const contactPath = `${localizedPath("/contact/", language)}?service=proposal`;
 
   return (
     <section
